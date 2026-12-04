@@ -1,7 +1,7 @@
 pipeline {
 
   environment {
-    devRegistry = 'ghcr.io/datakaveri/geoserver-dev'
+    devRegistry = 'ghcr.io/datakaveri/geoserver'
     testRegistry = 'ghcr.io/datakaveri/geoserver-test:latest'
     registryUri = 'https://ghcr.io'
     registryCredential = 'datakaveri-ghcr'
@@ -407,6 +407,11 @@ pipeline {
     }
 
     stage('Continuous Deployment') {
+      when {
+        expression {
+          return env.BRANCH_NAME == 'dev'
+        }
+      }
       stages {
         stage('Push Images') {
           steps {
@@ -418,7 +423,7 @@ pipeline {
               if (env.MIGRATION_CHANGED == 'true') {
                 tagSuffix += '-M'
               }
-              env.IMAGE_TAG = "1.0.0-alpha-${env.GIT_HASH}${tagSuffix}"
+              env.IMAGE_TAG = "${env.BRANCH_NAME}-${env.GIT_HASH}${tagSuffix}"
               docker.withRegistry( registryUri, registryCredential ) {
                 devImage.push(env.IMAGE_TAG)
               }
